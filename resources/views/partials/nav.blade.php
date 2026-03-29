@@ -1,0 +1,27 @@
+
+<nav class="bg-gray-600 relative">
+    <div class=" p-3 w-full text-md text-white flex items-center justify-between relative z-20">
+        <div class="flex items-center justify-between px-5 w-full">
+        <div class="flex items-center justify-start">
+    <img src="/assets/img/Logo.png" alt="SneakerShop Logo" class="h-20 w-20">
+    <p class="bebas-neue-regular text-2xl">SneakerShop</p>
+    </div>
+    <div class="md:flex hidden ">
+    <a href="/" class="ml-10 hover:text-gray-300">Home</a>
+    <a href="/contact" class="ml-10 hover:text-gray-300">Contact</a>
+    <a href="/products" class="ml-10 hover:text-gray-300">Shop</a>
+     @if($user == null)<a href="/login" class="ml-10 hover:text-gray-300">Login</a> @endif
+       @if($user == null)<a href="/register" class="ml-10 hover:text-gray-300">Register</a>@endif
+     <a href="/cart" class="ml-10 hover:text-gray-300"><i class="fa-solid fa-cart-shopping w-5 h-5 "></i></a>
+     @if($user != null)<a href="/user" class="ml-10 hover:text-gray-300">{{$user->name;}}<i class="fa-solid fa-user w-5 h-5 "></i></a>@endif
+     
+    </div>
+    <div class="md:hidden">  
+    <button class=" text-white focus:outline-none" id="mobile-menu-button">
+        <i class="fa-solid fa-bars w-5 h-5"></i>
+    </button>
+    </div>
+    </div>
+    </div>
+    
+</nav>
