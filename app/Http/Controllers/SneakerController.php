@@ -28,7 +28,7 @@ class SneakerController extends Controller
         return view('layouts.product.index',compact("sneaker"));
     }
     public function SneakersShop(Request $request){
-        $query = Sneaker::with('category','price','brand') -> join('prices', 'sneakers.price_id','=','prices.id')
+        $query = Sneaker::with('category','price','brand','sizes') -> join('prices', 'sneakers.price_id','=','prices.id')
         ->select('sneakers.*','prices.price as price_value');
        
         if($request->has('sort')){

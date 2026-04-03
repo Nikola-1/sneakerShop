@@ -7,6 +7,13 @@
     <div class="flex flex-col items-center justify-center">
         <p>{{$user->name}}</p>
         <p>{{$user->email}}</p>
+        <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+    Logout
+</a>
+
+<form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+    @csrf <!-- Blade directive for CSRF token -->
+</form>
     </div>
 
     <div class="grid grid-rows-2">

@@ -13,8 +13,10 @@
      @if($user == null)<a href="/login" class="ml-10 hover:text-gray-300">Login</a> @endif
        @if($user == null)<a href="/register" class="ml-10 hover:text-gray-300">Register</a>@endif
      <a href="/cart" class="ml-10 hover:text-gray-300"><i class="fa-solid fa-cart-shopping w-5 h-5 "></i></a>
-     @if($user != null)<a href="/user" class="ml-10 hover:text-gray-300">{{$user->name;}}<i class="fa-solid fa-user w-5 h-5 "></i></a>@endif
-     
+     @if($user != null)<a href="/user" id="userIcon" class="ml-10 hover:text-gray-300" data-User-Id={{$user->id}}>{{$user->name;}}<i class="fa-solid fa-user w-5 h-5 "></i></a>@endif
+     @if($user != null)
+     @if($user->role_id)<a href="/admin" id="userIcon" class="ml-10 hover:text-gray-300" data-User-Id={{$user->id}}>Admin panel</a>@endif
+     @endif
     </div>
     <div class="md:hidden">  
     <button class=" text-white focus:outline-none" id="mobile-menu-button">
@@ -25,3 +27,25 @@
     </div>
     
 </nav>
+<div id="mobile-menu" class="hidden bebas-neue-regular text-md bg-gray-600 text-white flex flex-col p-4 space-y-3 md:hidden">
+    <a href="/" class="hover:text-gray-300">Home</a>
+    <a href="/contact" class="hover:text-gray-300">Contact</a>
+    <a href="/products" class="hover:text-gray-300">Shop</a>
+
+    @if($user == null)
+        <a href="/login" class="hover:text-gray-300">Login</a>
+        <a href="/register" class="hover:text-gray-300">Register</a>
+    @endif
+
+    <a href="/cart" class="hover:text-gray-300">Cart <i class="fa-solid fa-cart-shopping w-5 h-5 "></i></a>
+
+    @if($user != null)
+        <a href="/user" class="hover:text-gray-300">{{$user->name}} <i class="fa-solid fa-user w-5 h-5 "></i></a>
+    @endif
+    @if($user != null)
+    @if($user->role_id == 1)
+        <a href="/user" class="hover:text-gray-300">{{$user->name}} <i class="fa-solid fa-user w-5 h-5 "></i></a>
+    
+    @endif
+    @endif
+</div>

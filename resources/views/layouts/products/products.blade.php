@@ -10,7 +10,7 @@
                 <p class="">{{$sneaker->price->price}}rsd</p>
 
                 
-                <div class="card-actions justify-end">
+                <div class="card-actions justify-end relative">
                     <button class="add-to-cart btn btn-primary text-white p-1  bebas-neue-regular bg-black  m-2 hover:bg-white border-2 border-black hover:text-black" data-Product-Id="${element.id}">Add to cart<i class="fa-solid fa-cart-shopping w-5 h-5 "></i></button>
                 </div>
                 </div>

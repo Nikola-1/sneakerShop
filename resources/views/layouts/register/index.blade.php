@@ -16,6 +16,7 @@
                     <input type="email" required name="email" placeholder="Email" value="{{old('email')}}" class="input input-bordered w-full max-w-xs mb-2 border-b" />
                     <input type="password" required name="password" placeholder="Password" class="input input-bordered w-full max-w-xs mb-2 border-b" />
                     <input type="password" required name="password_confirmation" placeholder="Confirm Password" class="input input-bordered w-full max-w-xs mb-2 border-b" />
+                      <input type="number" hidden required name="role_id" value="{{2}}" class="input input-bordered w-full max-w-xs mb-2 border-b" />
                     <button  class="btn btn-primary text-white p-1  bebas-neue-regular bg-black  m-2 hover:bg-white border-2 border-black hover:text-black">Register</button>
                     </form>
                 </div>

@@ -24,6 +24,7 @@ class Sneaker extends Model
     public function attributes(){
         return $this->belongsToMany(Attribute::class,'sneaker_attributes','sneaker_id','attribute_id');
     }
+    
     public function Sizes(){
         return $this->belongsToMany(Size::class,'sneakers_sizes','sneaker_id','size_id');
     }

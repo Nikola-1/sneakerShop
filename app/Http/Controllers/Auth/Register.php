@@ -14,6 +14,7 @@ $validated = $request->validate([
 'name' => 'required|string|max:255',
 'email' => 'required|string|email|max:255|unique:users',
 'password' => 'required|string|min:8|confirmed',
+'role_id' => 'required|int|min:1',
 ]);
 
     // Create the user
@@ -21,6 +22,7 @@ $validated = $request->validate([
         'name' => $validated['name'],
         'email' => $validated['email'],
         'password' => Hash::make($validated['password']),
+         'role_id' =>   $validated['role_id'],
     ]);
     
        

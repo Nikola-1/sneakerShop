@@ -7,6 +7,7 @@
 
         
     </div>
+    <div class="bebas-neue-regular" id="totalPrice"></div>
     <form class="flex flex-col w-full items-center " id="CartForm">
         <input type="text" name="address" id="address" placeholder="address" class="input input-bordered w-full max-w-xs mb-2" />
         <input type="text" name="location" id="location" placeholder="location" class="input input-bordered w-full max-w-xs mb-2" />

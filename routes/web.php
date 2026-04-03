@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\Register;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ShopController;
@@ -26,6 +28,8 @@ Route::get('/product',[SneakerController::class,'SneakerProduct'] );
 
 Route::get('/cart', function () {
     return view('layouts.cart.index');
-});
+})->middleware('auth');
 Route::get('/user',[OrderController::class,'OrderView']);
 Route::post('/cart',[OrderController::class,'Order']);
+Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
+Route::get('/admin',[AdminController::class,'index']);
