@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Message;
 use App\Models\Order;
 use App\Models\Shop;
 use App\Models\Sneaker;
@@ -37,6 +38,9 @@ class AdminController extends Controller
                 break;
             case 6:
                 $data = User::all();
+                break;
+                case 7:
+                $data = Message::with('user','shop')->get();
                 break;
             default:
                 $data = collect();

@@ -11,18 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sneakers_sizes',function(Blueprint $table){
+        Schema::create('attributes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('sneaker_id')->constrained()->onDelete('cascade');
-            $table->foreignId('size_id')->constrained()->onDelete('cascade');
+            $table->string('Name', 50);
+            $table->string('value', 50);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('attributes');
     }
 };

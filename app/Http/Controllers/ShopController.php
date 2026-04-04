@@ -24,4 +24,8 @@ class ShopController extends Controller
         }
     return view('layouts.contact.index', compact('shops','shop'));
     }
+    public function sendMessage(Request $request){
+
+            
+    }
 }

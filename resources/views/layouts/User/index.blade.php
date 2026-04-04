@@ -5,11 +5,23 @@
     <h1 class="text-center bebas-neue-regular text-5xl m-5">User data</h1>
 
     <div class="flex flex-col items-center justify-center">
-        <p>{{$user->name}}</p>
-        <p>{{$user->email}}</p>
-        <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-    Logout
-</a>
+       
+        <div class="flex flex-col items-center justify-center gap-2">
+    <p class="text-lg font-semibold">{{$user->name}}</p>
+    <p class="text-gray-500">{{$user->email}}</p>
+
+    <a href="{{ route('logout') }}"
+       onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+       class="mt-4 px-6 py-2 bg-gray-600 text-white font-semibold rounded-lg shadow-md 
+              hover:bg-gray-700 hover:scale-105 transition-all duration-200">
+        <i class="fa-solid fa-right-from-bracket mr-2"></i>
+        Logout
+    </a>
+
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+        @csrf
+    </form>
+</div>
 
 <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
     @csrf <!-- Blade directive for CSRF token -->
@@ -48,14 +60,29 @@
                     <i class="fa-solid fa-arrow-down transition-transform duration-300 group-open:rotate-180"></i>
                 </div>
             </summary>
-
+                <div class="grid grid-cols-6 bg-gray-400 border-2 p-2">
+            <p>Location</p>
+            <p>Address</p>
+            <p>Email</p>
+            <p>Total</p>
+            <p>Created</p>
+            
+        </div>
             <!-- proizvodi (sub-grid) -->
-            <div class="grid grid-cols-5 gap-4 p-4 border-t group-open:block">
+            <div class="grid grid-cols-5 gap-4 p-4 border-t group-open:block items-start justify-start">
+                
+            
+            
+        
                 @foreach($order->items as $item)
-                    <div class="flex flex-row items-center justify-center">
-                        <p>{{$item->sneaker->Name}}</p>
-                        <img src="{{asset('assets/img/'.$item->sneaker->image)}}" class="h-10"/>
+                    <div class="flex flex-row items-start justify-start">
+                         <img src="{{asset('assets/img/'.$item->sneaker->image)}}" class="h-10"/>
+                        <p class="m-2">{{$item->sneaker->Name}}</p>
+                        <p class="m-2">{{$item->Size}}</p>
+                        <p  class="m-2">{{$item->sneaker->price->price}}RSD</p>
+                        
                     </div>
+                    
                 @endforeach
             </div>
 

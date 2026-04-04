@@ -12,7 +12,7 @@ class SneakerController extends Controller
     //
     
     public function SneakersHome(){
-        $sneakers = Sneaker::all();
+        $sneakers = Sneaker::all()->take(8);
         $categories = Category::all();
         
         return view('layouts.home.index',compact('sneakers','categories'));

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\Register;
+use App\Http\Controllers\messageController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SneakerController;
@@ -13,6 +14,7 @@ use App\Models\User;
 
 Route::get('/',[SneakerController::class,'SneakersHome']);
 Route::get('/contact',[ShopController::class,'shops'] );
+Route::post('/contact',[messageController::class,'sendMessage'] );
 Route::get('/products',[SneakerController::class,'SneakersShop']);
 Route::get('/login', function () {
     return view('layouts.login.index');
@@ -29,7 +31,10 @@ Route::get('/product',[SneakerController::class,'SneakerProduct'] );
 Route::get('/cart', function () {
     return view('layouts.cart.index');
 })->middleware('auth');
-Route::get('/user',[OrderController::class,'OrderView']);
+Route::get('/user',[OrderController::class,'OrderView'])->middleware('auth');
 Route::post('/cart',[OrderController::class,'Order']);
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
-Route::get('/admin',[AdminController::class,'index']);
+Route::get('/admin',[AdminController::class,'index'])->middleware('role:1');
+Route::get('/author', function () {
+    return view('layouts.author.index');
+});

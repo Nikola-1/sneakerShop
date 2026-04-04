@@ -11,6 +11,7 @@
                 <li class=" tablesButton p-3 hover:bg-gray-200 w-full cursor-pointer group/item transition-all duration-75" data-table-Id=4><p class="group-hover/item:translate-x-4 transition-all duration-75">Shops</p></li>
         <li class=" tablesButton p-3 hover:bg-gray-200 w-full cursor-pointer group/item transition-all duration-75" data-table-Id=5><p class="group-hover/item:translate-x-4 transition-all duration-75">Orders</p></li>
              <li class=" tablesButton p-3 hover:bg-gray-200 w-full cursor-pointer group/item transition-all duration-75" data-table-Id=6><p class="group-hover/item:translate-x-4 transition-all duration-75">Users</p></li>
+              <li class=" tablesButton p-3 hover:bg-gray-200 w-full cursor-pointer group/item transition-all duration-75" data-table-Id=7><p class="group-hover/item:translate-x-4 transition-all duration-75">Messages</p></li>
     </ul>
 </div>
 <div class="flex flex-col w-full h-full">
@@ -24,7 +25,7 @@
         <p class="optionButton p-3 hover:bg-gray-200  " id="AdminOptionButtonAdd" data-option-Id=2>ADD</p>
         <p class="optionButton p-3 hover:bg-gray-200  " id="AdminOptionButtonUpdate" data-option-Id=3>Update</p>
         <p class="optionButton p-3 hover:bg-gray-200  " data-option-Id=4 id="AdminOptionButtonUpdate">Delete</p>
-       
+        
     </div>
      <div id="inputForm" class="overflow-y-scroll w-full"></div>
 </div>

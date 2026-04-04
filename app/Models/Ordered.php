@@ -9,7 +9,7 @@ class Ordered extends Model
     //
 
     protected $table = "orders_ordered";
-    protected $fillable = ["sneaker_id","order_id","amount"];
+    protected $fillable = ["sneaker_id","order_id","amount",'size'];
     
       public function order()
     {

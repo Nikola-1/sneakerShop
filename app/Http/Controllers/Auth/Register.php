@@ -22,7 +22,7 @@ $validated = $request->validate([
         'name' => $validated['name'],
         'email' => $validated['email'],
         'password' => Hash::make($validated['password']),
-         'role_id' =>   $validated['role_id'],
+         'role_id' =>   2,
     ]);
     
        

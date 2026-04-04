@@ -12,10 +12,11 @@
     <title>Document</title>
 </head>
 <body >
-    @include('partials.nav')
+    @include('fixed.nav')
     
     @yield('content')
-    @include('partials.footer')
-    
+    @include('fixed.footer')
+    <div id="toast" class="hidden fixed top-5 right-5 bg-red-500 text-white px-4 py-2 rounded shadow">
+</div>
 </body>
 </html>

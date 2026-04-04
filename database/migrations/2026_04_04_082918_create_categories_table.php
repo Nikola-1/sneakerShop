@@ -9,23 +9,17 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
+      public function up(): void
     {
-        Schema::create('attributes',function (Blueprint $table){
-
+        Schema::create('categories', function (Blueprint $table) {
             $table->id();
-            $table->string('Name');
-            $table->string('Value');
-            $table->timestamps();
-
+            $table->string('Name', 50);
+            $table->string('image', 100);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-       Schema::dropIfExists('attributes');
+        Schema::dropIfExists('categories');
     }
 };

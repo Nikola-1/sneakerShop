@@ -5,8 +5,8 @@
     </Div>
     <div class="flex flex-col items-start justify-center p-3" style="width: stretch">
 
-    <h1 class="md:text-5xl text-4xl text-gray-800 font-bold mb-4 bebas-neue-regular  gap-2">Your goal consectetur adipiscing elit.</h1>
-    <p class="text-gray-600 mb-6">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vel sapien eget nunc convallis tincidunt.</p>
+    <h1 class="md:text-5xl text-4xl text-gray-800 font-bold mb-4 bebas-neue-regular  gap-2">Sneakers That Move With You</h1>
+    <p class="text-gray-600 mb-6">Built for performance. Designed for style. Explore our collection and upgrade every step you take.</p>
     </div>
     
     

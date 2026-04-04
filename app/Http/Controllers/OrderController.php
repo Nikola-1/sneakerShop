@@ -28,7 +28,7 @@ class OrderController extends Controller
                     'sneaker_id'=>$product['id'],
                     'order_id'=>$order->id,
                     'amount' => $product['amount'],
-
+                    'size' => $product['size'],
                 ]);
             
         }

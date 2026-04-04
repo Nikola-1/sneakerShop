@@ -9,18 +9,15 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
+     public function up(): void
     {
-        Schema::create('sneaker_attributes',function (Blueprint $table){
+        Schema::create('sneaker_attributes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('sneaker_id')->constrained()->onDelete('cascade');
-            $table->foreignId('attribute_id')->constrained()->onDelete('cascade');
+            $table->foreignId('sneaker_id')->constrained('sneakers');
+            $table->foreignId('attribute_id')->constrained('attributes');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('sneaker_attributes');

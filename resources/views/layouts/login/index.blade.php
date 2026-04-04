@@ -12,6 +12,9 @@
                     <form action="{{ route('login') }}" method="POST">
                         @csrf
                         <input type="text" name="email" placeholder="email" class="input input-bordered w-full max-w-xs mb-2" />
+                        @error('email')
+    <p class="text-red-500">{{ $message }}</p>
+@enderror
                         <input type="password" name="password" placeholder="Password" class="input input-bordered w-full max-w-xs mb-2" />
                         <button class="btn btn-primary text-white p-1  bebas-neue-regular bg-black  m-2 hover:bg-white border-2 border-black hover:text-black">Login</button>
                     </form>
@@ -21,6 +24,7 @@
                     </div>
             </div>
         </div>
+        
     </div>
         
 </div>

@@ -4,7 +4,7 @@
         <div class="flex items-center justify-between px-5 w-full">
         <div class="flex items-center justify-start">
     <img src="/assets/img/Logo.png" alt="SneakerShop Logo" class="h-20 w-20">
-    <p class="bebas-neue-regular text-2xl">SneakerShop</p>
+    <a href="/" ><p class="bebas-neue-regular text-2xl">SneakerShop</p></a>
     </div>
     <div class="md:flex hidden ">
     <a href="/" class="ml-10 hover:text-gray-300">Home</a>
@@ -15,8 +15,14 @@
      <a href="/cart" class="ml-10 hover:text-gray-300"><i class="fa-solid fa-cart-shopping w-5 h-5 "></i></a>
      @if($user != null)<a href="/user" id="userIcon" class="ml-10 hover:text-gray-300" data-User-Id={{$user->id}}>{{$user->name;}}<i class="fa-solid fa-user w-5 h-5 "></i></a>@endif
      @if($user != null)
-     @if($user->role_id)<a href="/admin" id="userIcon" class="ml-10 hover:text-gray-300" data-User-Id={{$user->id}}>Admin panel</a>@endif
+     @if($user->role_id==1)<a href="/admin" id="userIcon" class="ml-10 hover:text-gray-300" data-User-Id={{$user->id}}>Admin panel</a>@endif
      @endif
+      @if($user != null)
+       <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="ml-10 hover:text-gray-300">Log out</a>
+       <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+    @csrf <!-- Blade directive for CSRF token -->
+</form>
+        @endif
     </div>
     <div class="md:hidden">  
     <button class=" text-white focus:outline-none" id="mobile-menu-button">

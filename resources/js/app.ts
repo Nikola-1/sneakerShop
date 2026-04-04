@@ -4,6 +4,12 @@ import './bootstrap.js';
 
 
 
+const getCart = () => JSON.parse(localStorage.getItem('cart') || '[]');
+
+const setCart = (cart) => localStorage.setItem('cart', JSON.stringify(cart));
+
+const getUserCart = () => getCart().filter(e => e.UserId == UserId);
+
 
  const AjaxGeter = async (baseUrl:string,params = {})=>{
    
@@ -41,7 +47,8 @@ import './bootstrap.js';
         
         if(!exists){
             
-             data.data.cartId=JSON.parse(localStorage.getItem('cart')).length+1;
+             let cart = getCart();
+             data.data.cartId = cart.length + 1;
              data.data.amount=1;
              data.data.UserId= UserId;
              productForCart.push(data.data);
@@ -70,6 +77,8 @@ import './bootstrap.js';
                 break;
                 case "6":displayAdminPanelUsers(data.data);
                 break;
+                case "7":displayAdminPanelMessages(data.data);
+                break;
                 default:console.log('Greska');
                 break;
             }
@@ -97,7 +106,7 @@ btn.addEventListener('click', () => {
 });
  const AjaxPoster = async (baseUrl:string,params = {})=>{
     
-    const url = new URL(baseUrl);
+    const url = new URL(window.location.origin+baseUrl);
     
       try {
         const response = await fetch(url.toString(), {
@@ -129,6 +138,8 @@ let UserId=document.getElementById('userIcon')?.dataset.userId;
 console.log(UserId);
 var SearchParam= "";
 let pageAmount = Math.ceil(ProductsArray.length/6);
+let messageProduct= "";
+
 const state = {
     sort:"",
     categories:[],
@@ -145,6 +156,7 @@ var SearchButton = document.getElementById('SearchButton');
 var SearchInput = document.getElementById('searchInput')
 var RangeValue = document.getElementById('PriceRange') as HTMLInputElement;
 let CartTotalSum=0;
+var MessageCart = document.createElement("h1");
 state.price = 20000;
 
 if(RangeValuePlaceHolder != null){
@@ -238,8 +250,9 @@ const renderProducts = (products) =>{
     });
      }
      else{
-        message = "There are no products for this criteria."
-        div.innerHTML=`<h1 class="">${message}</h1$`
+        MessageCart.innerHTML = "There are no products for this criteria."
+
+        div.innerHTML= MessageCart.innerHTML;
      }
     console.log(div);
       container?.appendChild(div);
@@ -331,6 +344,13 @@ for(let i =0; i<elements.length;i++){
 }
 
 
+ 
+
+function sendMessage(state={}){
+    
+   
+}
+
 
 
 function showShop(Shop:object){
@@ -343,18 +363,36 @@ function showShop(Shop:object){
     div.className="content flex flex-col lg:justify-start justify-center lg:mx-0 mx-auto items-center w-fit p-5 gap-5"
     div.innerHTML=`
     <img class="w-full h-96 bg-gray-200" src='/assets/img/${Shop.image}'></img>
-            <p class="text-center">Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas, voluptate.</p>
-            <div class="flex justify-start items-center w-full h-16 gap-5">
-                <button class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition duration-300">Submit</button>
-                <button class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition duration-300">Submit</button>
+    <div class='flex justify-start items-start w-full'><h3 class='bebas-neue-regular'>${Shop.address}</h3></div>
+    <div class="flex justify-start items-start w-full">
+    <p class="text-center">Working time: ${Shop.starting_time}</p>
+    <p class="text-center">&nbsp-&nbsp${Shop.ending_time}</p>
+    </div>
+            <p class="text-center">Here you can write if you have any questions.</p>
+
+            <div class="flex justify-start  w-full h-fit flex-col gap-5">
+                <textarea cols=10 rows=10 class="border outline-none" id='MessageArea' ></textarea>
+                <button class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition duration-300" id='submitQuestionButton' data-shop-Id=${Shop.id} data-user-Id=${UserId}>Submit</button>
             </div>
     `
      console.log(div);
     container?.appendChild(div);
+    let messageObj={
+    'message':document.getElementById('MessageArea').value,
+    'User':UserId,
+    'Shop':'',
+}
+    document.getElementById('MessageArea')?.addEventListener('input',function(){
+        messageObj.message=this.value;
+})
+    document.getElementById('submitQuestionButton')?.addEventListener('click',function(){
+        messageObj.Shop=this.dataset.shopId;
+        AjaxPoster('/contact',messageObj);
+    })
 }
 var object ={
     "id":0,
-    
+    "size":39,
 }
 function generateModal(data, clickHandler: MouseEvent, productId, object = {}) {
     clickHandler.stopPropagation();
@@ -400,7 +438,8 @@ modal.style.top = rect.bottom + window.scrollY + 'px';
             const selectedSize = e.dataset.size;
             const selectedProductId = e.dataset.productId;
 
-            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            let cart = getCart();
+
 
             const product = productForCart.find(i => i.id == selectedProductId);
 
@@ -415,26 +454,74 @@ modal.style.top = rect.bottom + window.scrollY + 'px';
                     let newProduct = { ...product };
                     newProduct.size = selectedSize;
                     newProduct.amount = 1;
-                    newProduct.cartId=JSON.parse(localStorage.getItem('cart')).length+1;
+                    newProduct.cartId = cart.length + 1;
                     cart.push(newProduct);
                 }
             }
             
-            localStorage.setItem("cart", JSON.stringify(cart));
+            setCart(cart);
+            productForCart = getUserCart();
             modal?.remove()
         });
     });
 }
-let productForCart = JSON.parse(localStorage.getItem("cart")).filter(e=>e.UserId == UserId) || [];
+let sizeButtons = document.querySelectorAll('.sizeButton');
+
+sizeButtons.forEach(button => {
+    button.addEventListener('click', function(){
+
+        
+        sizeButtons.forEach(b => {
+            b.classList.remove('bg-gray-800', 'text-white');
+        });
+
+       
+        this.classList.add('bg-gray-800', 'text-white');
+
+        object.size = this.dataset.size;
+    });
+});
+let productForCart = getUserCart();
 document.getElementById('addToCartButton')?.addEventListener('click', async function(){
-
-    object.id=parseInt(this.dataset.productId);
     
-    await AjaxGeter('/product',object);
 
-    localStorage.setItem("cart",JSON.stringify(productForCart));
-    console.log('pera');
-})
+    if(!object.size){
+        alert("Select size first");
+        return;
+    }
+
+    object.id = parseInt(this.dataset.productId);
+
+    await AjaxGeter('/product', object);
+
+    let cart = getCart();
+
+
+    const product = productForCart.find(p => p.id == object.id && p.UserId == UserId);
+
+    if(product){
+
+        const existingProduct = cart.find(i =>
+            i.id == object.id &&
+            i.size == object.size &&
+            i.UserId == UserId
+        );
+
+        if(existingProduct){
+            existingProduct.amount += 1;
+        } else {
+            let newProduct = { ...product };
+            newProduct.size = object.size;
+            newProduct.amount = 1;
+            let cart = getCart();
+            newProduct.cartId = cart.length + 1;
+                
+            cart.push(newProduct);
+        }
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+});
 
 if(window.location.href=="http://127.0.0.1:8000/cart"){
     window.onload =  function(){
@@ -480,9 +567,9 @@ const renderCart = function () {
     
      }
      else{
-        const Message = document.createElement("h1");
-        Message.innerHTML="NO Items";
-        div.appendChild(Message);
+        
+        MessageCart.innerHTML="NO Items";
+        div.appendChild(MessageCart);
      }
     totalSum();
     container.appendChild(div);
@@ -492,36 +579,44 @@ const renderCart = function () {
         let buttonPlus =document.querySelectorAll('.fa-plus');
         //logic for amount decrease
       buttonMinus.forEach(element => {
-        console.log(element);
-            element.addEventListener('click',function(){
-                let id = this.dataset.cartId;
-                let size = this.dataset.size;
-                productForCart.forEach((element,i) => {
-                    if(element.cartId == id && element.size == size &&  element.amount > 1){
-                         productForCart[i].amount--;
-                    }
-                });
-                renderCart();
-                localStorage.setItem('cart',JSON.stringify(productForCart));
-            })
-      });
+    element.addEventListener('click',function(){
+        let id = this.dataset.cartId;
+        let size = this.dataset.size;
+
+        let fullCart = getCart();
+
+        fullCart = fullCart.map(item => {
+            if(item.cartId == id && item.size == size && item.amount > 1){
+                return { ...item, amount: item.amount - 1 };
+            }
+            return item;
+        });
+
+        setCart(fullCart);
+        productForCart = getUserCart();
+        renderCart();
+    })
+});
       //logic for amount increase
       buttonPlus.forEach(element => {
-        console.log(element);
-            element.addEventListener('click',function(){
-                let id = this.dataset.cartId;
-                let size = this.dataset.size;
-                console.log(size);
-                productForCart.forEach((element,i) => {
-                    if(element.cartId == id && element.size == size  && element.amount >= 1 && element.amount <9 ){
-                        productForCart[i].amount++;
-                    }
-                });
-                   renderCart();
-                   
-                   localStorage.setItem('cart',JSON.stringify(productForCart));
-            })
-      });
+    element.addEventListener('click',function(){
+        let id = this.dataset.cartId;
+        let size = this.dataset.size;
+
+        let fullCart = getCart();
+
+        fullCart = fullCart.map(item => {
+            if(item.cartId == id && item.size == size && item.amount < 9){
+                return { ...item, amount: item.amount + 1 };
+            }
+            return item;
+        });
+
+        setCart(fullCart);
+        productForCart = getUserCart();
+        renderCart();
+    })
+});
 };
 
 document.getElementById('productsContainer')?.addEventListener('click', async function(e) {
@@ -538,11 +633,11 @@ document.getElementById('productsContainer')?.addEventListener('click', async fu
 
     if (!modal) return;
 
-    // ako klik NIJE unutar modala → zatvori ga
+
     if (!modal.contains(e.target)) {
         modal.remove();
 
-        // ukloni listener da se ne gomila
+       
         document.removeEventListener('click', handleOutsideClick);
     }
 });
@@ -570,7 +665,7 @@ document.getElementById('sneakersCart')?.addEventListener('click', async functio
             
         }
         localStorage.setItem('cart',JSON.stringify(newCart));
-        productForCart=JSON.parse(localStorage.getItem('cart'));
+        productForCart=JSON.parse(localStorage.getItem('cart') || '[]')
         renderCart();
 
 })
@@ -578,6 +673,9 @@ document.getElementById('sneakersCart')?.addEventListener('click', async functio
 //USER Logic
 function deleteLocalStorageCart(){
     localStorage.setItem('cart',JSON.stringify([]));
+    
+    productForCart = JSON.parse(localStorage.getItem('cart') || '[]');
+    message
     renderCart();
 }
 function totalSum(){
@@ -601,10 +699,12 @@ document.getElementById('sendData')?.addEventListener('click',function(){
         email:document.getElementById('email')?.value,
         totalPrice:CartTotalSum,
         productsFromCart:productForCart,
+        
     };
-   
-            AjaxPoster("http://127.0.0.1:8000/cart",dataObj);
+    
+            AjaxPoster("/cart",dataObj);
             deleteLocalStorageCart();
+            window.location.href = window.location.origin+"/user";
 
     
 })
@@ -953,7 +1053,7 @@ async function displayAdminPanelShops(data){
 
     AdminPanelContainer?.appendChild(row);
 });
-    
+   
 let rows = document.querySelectorAll('#AdminDisplay > div:not(:first-child)');
 
 rows.forEach((element,i)=>{
@@ -986,7 +1086,46 @@ rows.forEach((element,i)=>{
     });
 });
 }
+async function displayAdminPanelMessages(data){
+    AdminPanelArray = data;
+    let AdminPanelContainer = document.getElementById('AdminDisplay');
+    AdminPanelContainer.innerHTML = '';
+    
+    console.log(AdminPanelArray);
 
+    const header = document.createElement('div');
+    header.className = "grid grid-cols-6 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10";
+
+    header.innerHTML = `
+        <p>ID</p>
+        <p>User</p>
+        <p>Shop</p>
+        <p>Message</p>
+        <p>Created At</p>
+        <p>Updated At</p>
+    `;
+    AdminPanelContainer.appendChild(header);
+
+    AdminPanelArray.forEach(m => {
+        const row = document.createElement('div');
+
+        row.className = "grid grid-cols-6 items-center p-3 hover:bg-gray-100";
+        row.dataset.messageId = m.id;
+        row.dataset.userId = m.user_id;
+        row.dataset.shopId = m.shop_id;
+
+        row.innerHTML = `
+            <p>${m.id}</p>
+            <p>${m.user ? m.user.name : 'Unknown user'}</p>
+            <p>${m.shop ? m.shop.address : 'Unknown shop'}</p>
+            <p class="break-words">${m.message}</p>
+            <p>${m.created_at}</p>
+            <p>${m.updated_at}</p>
+        `;
+
+        AdminPanelContainer?.appendChild(row);
+    });
+} 
 async function displayAdminPanelOrders(data){
     AdminPanelArray=data;
     let AdminPanelContainer = document.getElementById('AdminDisplay');
@@ -1159,6 +1298,8 @@ function Update(tableId){
     })
     
 }
+
+
 function Delete(tableId){
     
     Object.keys(options).forEach(key=>{
@@ -1188,4 +1329,8 @@ document.getElementById('AdminOptionButtonUpdate')?.addEventListener('click',fun
 document.getElementById('AdminOptionButtonAdd')?.addEventListener('click',function(){
     Update(AdminOptionsObject.table);
 })
+
+
+
+    
 

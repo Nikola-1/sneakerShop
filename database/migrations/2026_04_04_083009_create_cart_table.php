@@ -11,17 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sizes',function(Blueprint $table){
+        Schema::create('cart', function (Blueprint $table) {
             $table->id();
-            $table->integer('Number');
+            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('sneaker_id')->constrained('sneakers');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('cart');
     }
 };
