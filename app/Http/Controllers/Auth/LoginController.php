@@ -13,6 +13,7 @@ class LoginController extends Controller
             'email' => 'required|string|email',
             'password' => 'required|string',
         ]);
+        
         if (Auth::attempt($validated)) {
             $request->session()->regenerate();
             return redirect('/');

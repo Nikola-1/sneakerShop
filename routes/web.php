@@ -3,6 +3,8 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\Register;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\messageController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ShopController;
@@ -34,7 +36,16 @@ Route::get('/cart', function () {
 Route::get('/user',[OrderController::class,'OrderView'])->middleware('auth');
 Route::post('/cart',[OrderController::class,'Order']);
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
-Route::get('/admin',[AdminController::class,'index'])->middleware('role:1');
+Route::get('/admin',[AdminController::class,'index'])->middleware('role:1')->name('admin');
 Route::get('/author', function () {
     return view('layouts.author.index');
 });
+
+Route::post('/admin',[AdminController::class,'addToTable']);
+
+Route::post('/orders',[AdminController::class,'addToTable']);
+Route::put('/admin',[AdminController::class,'UpdateColumn']);
+Route::delete('/admin',[AdminController::class,'DeleteRow']);
+
+Route::get('/brands',[BrandController::class,'index']);
+Route::get('/category',[CategoryController::class,'index']);

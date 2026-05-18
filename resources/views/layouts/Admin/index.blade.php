@@ -2,7 +2,8 @@
 
 @section('content')
 
-<div class="flex justify-between  w-full h-screen">
+
+<div class="flex justify-between  w-full h-screen relative">
 <div class="sideBar w-2/12 flex flex-col justify-start items-start border-r bg-gray-100">
     <ul class="h-full w-full flex flex-col justify-start items-start bebas-neue-regular">
         <li class="tablesButton p-3 hover:bg-gray-200 w-full cursor-pointer group/item transition-all duration-75" data-table-Id=1><p class="group-hover/item:translate-x-4 transition-all duration-75">Sneakers</p></li>
@@ -23,15 +24,17 @@
     <div class="flex items-start w-full justify-start h-3/12 bebas-neue-regular">
         <p class="optionButton p-3 hover:bg-gray-200  " data-option-Id=1>Graphic-orders</p>
         <p class="optionButton p-3 hover:bg-gray-200  " id="AdminOptionButtonAdd" data-option-Id=2>ADD</p>
-        <p class="optionButton p-3 hover:bg-gray-200  " id="AdminOptionButtonUpdate" data-option-Id=3>Update</p>
-        <p class="optionButton p-3 hover:bg-gray-200  " data-option-Id=4 id="AdminOptionButtonUpdate">Delete</p>
+        
+        
         
     </div>
-     <div id="inputForm" class="overflow-y-scroll w-full"></div>
+     <div id="inputForm" class="overflow-y-scroll w-full "></div>
 </div>
 
 </div>
-</div>
 
 </div>
+
+
+
 @endsection

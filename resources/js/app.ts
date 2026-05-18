@@ -11,7 +11,8 @@ const setCart = (cart) => localStorage.setItem('cart', JSON.stringify(cart));
 const getUserCart = () => getCart().filter(e => e.UserId == UserId);
 
 
- const AjaxGeter = async (baseUrl:string,params = {})=>{
+
+  const AjaxGeter = async (baseUrl:string,params = {})=>{
    
     try{
         const url = new URL(window.location.origin+baseUrl);
@@ -23,7 +24,11 @@ const getUserCart = () => getCart().filter(e => e.UserId == UserId);
                 value.forEach(item => {
                     url.searchParams.append(`${key}[]`, item);
                 });
-            } else if (value !== undefined && value !== null && value !== '') {
+            }
+            else if (typeof value === 'object' && value !== null) {
+                url.searchParams.append(key, JSON.stringify(value));
+            } 
+            else if (value !== undefined && value !== null && value !== '') {
                 url.searchParams.append(key, value);
             }
        });
@@ -35,10 +40,25 @@ const getUserCart = () => getCart().filter(e => e.UserId == UserId);
       
        const data = await response.json();
        if(baseUrl == "/products"){
-        
-        renderProducts(data.data);
-        renderPagination(data.last_page);
-       }
+        const btnFilter = document.getElementById('toggleCategories');
+const section = document.getElementById('categoriesSection');
+
+btnFilter.addEventListener('click', () => {
+    section.classList.toggle('-translate-x-full');
+});
+
+document.getElementById('closeFilters').addEventListener('click', () => {
+    section.classList.add('-translate-x-full');
+});
+document.getElementById('RenderButton')?.addEventListener('click',function(){
+        state.page=1;
+        fetchProducts();
+        section.classList.add('-translate-x-full');
+});
+    state.page = data.current_page; 
+    renderProducts(data.data);
+    renderPagination(data.last_page, data.current_page);
+}
        if(baseUrl == "/contact"){
             showShop(data);
        }
@@ -64,59 +84,77 @@ const getUserCart = () => getCart().filter(e => e.UserId == UserId);
             
        }
         if(baseUrl == "/admin"){
-            switch(url.searchParams.get('table')){
-                case "1":displayAdminPanel(data.data);
-                break;
-                case "2":displayAdminPanelCategories(data.data);
-                break;
-                case "3":displayAdminPanelBrands(data.data);
-                break;
-                case "4":displayAdminPanelShops(data.data);
-                break;
-                case "5":displayAdminPanelOrders(data.data);
-                break;
-                case "6":displayAdminPanelUsers(data.data);
-                break;
-                case "7":displayAdminPanelMessages(data.data);
-                break;
-                default:console.log('Greska');
-                break;
-            }
-            if(url.searchParams.get('table') == "1"){
-                console.log('pera');
-                
-            }
-            else if(url.searchParams.get('table') == "2"){
-                
-            }
-              
+            console.log(data.data);
+            generateTable(data.data);
+            
+             return data.data;
         }
+        return data.data;
     }
     catch(error){
         console.log(error);
+        
     }
      
   
 }
+////
+////////
+/////////
+//////////////
+
 const btn = document.getElementById('mobile-menu-button');
 const menu = document.getElementById('mobile-menu');
+//////
+/////
 
 btn.addEventListener('click', () => {
     menu.classList.toggle('hidden');
 });
- const AjaxPoster = async (baseUrl:string,params = {})=>{
-    
-    const url = new URL(window.location.origin+baseUrl);
-    
-      try {
+
+
+/////
+const AjaxPoster = async (baseUrl: string, params: Record<string, any> = {},method:string) => {
+    const url = new URL(window.location.origin + baseUrl);
+
+    try {
+        const hasFile = Object.values(params).some(value => value instanceof File);
+
+        let body: BodyInit;
+        let headers: Record<string, string> = {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content || '',
+            'X-Requested-With': 'XMLHttpRequest',
+        };
+            if(params instanceof FormData){
+                body = params;
+            }
+            else {
+
+            
+        if (hasFile) {
+            const formData = new FormData();
+
+            Object.keys(params).forEach(key => {
+                const value = params[key];
+
+                if (Array.isArray(value)) {
+                    value.forEach(item => formData.append(`${key}[]`, item));
+                } else {
+                    formData.append(key, value);
+                }
+            });
+
+            body = formData;
+        } else {
+            headers['Content-Type'] = 'application/json';
+            body = JSON.stringify(params);
+        }
+        }
         const response = await fetch(url.toString(), {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content,
-            },
-            body: JSON.stringify(params)
+            method: method,
+            headers,
+            body
         });
 
         if (!response.ok) {
@@ -124,21 +162,55 @@ btn.addEventListener('click', () => {
         }
 
         const data = await response.json();
+        
+        showMessage(data.message,'message');
+
         return data;
 
     } catch (error) {
         console.error('AjaxPoster error:', error);
+        
+        showMessage(error,'error');
         throw error;
     }
-  
-}
+};
+
+
+//////////////
+//////
+
+
 var ProductsArray = [];
 let message = "";
+
 let UserId=document.getElementById('userIcon')?.dataset.userId;
+
 console.log(UserId);
+
 var SearchParam= "";
+
 let pageAmount = Math.ceil(ProductsArray.length/6);
+
 let messageProduct= "";
+function showMessage(message:string,type:string){
+    let container= document.getElementById('AdminMessage');
+    container.innerHTML=message;
+    if(type == 'message'){
+        container?.classList.add('bg-green-200');
+    setTimeout(() => {
+        container.innerHTML="";
+ container?.classList.remove('bg-green-200');
+    }, 3000);
+    }
+    else if(type=="error"){
+        container?.classList.add('bg-red-200');
+    setTimeout(() => {
+        container.innerHTML="";
+        container?.classList.remove('bg-red-200');
+    }, 3000);
+    }
+    console.log(container);
+}
 
 const state = {
     sort:"",
@@ -159,6 +231,7 @@ let CartTotalSum=0;
 var MessageCart = document.createElement("h1");
 state.price = 20000;
 
+
 if(RangeValuePlaceHolder != null){
     RangeValuePlaceHolder.innerHTML=RangeValue?.value;
     RangeValue.addEventListener('input',function(){
@@ -168,6 +241,8 @@ if(RangeValuePlaceHolder != null){
     })
     
 }
+
+
 const Search = (params)=>{
     state.search = params;
     state.page=1;
@@ -189,13 +264,18 @@ const fetchProducts = () => {
     AjaxGeter('/products', state);
     
 }
+
+
 window.onload = function () {
-    localStorage.setItem("pagination",JSON.stringify(1));
+    const savedPage = localStorage.getItem("pagination");
+state.page = savedPage ? parseInt(savedPage) : 1;
     let ObjParams = new URLSearchParams(window.location.search);
     console.log(ObjParams.get('categories'));
-    if(ObjParams.get('categories')){
-        state.categories=ObjParams.get('categories');
-    }
+    const cat = ObjParams.get('categories');
+if (cat) {
+    state.categories = [parseInt(cat)];
+}
+
     fetchProducts();
 };
 
@@ -258,6 +338,8 @@ const renderProducts = (products) =>{
       container?.appendChild(div);
      
 }
+
+
 document.getElementById('sort')?.addEventListener('change',function(){
     state.sort =this.value;
     state.page=1;
@@ -265,11 +347,9 @@ document.getElementById('sort')?.addEventListener('change',function(){
      
 
 });
-document.getElementById('RenderButton')?.addEventListener('click',function(){
-        state.page=1;
-        fetchProducts();
-    
-});
+
+
+
 
 
 
@@ -280,7 +360,8 @@ var Brands = document.getElementsByClassName('brands');
 
 for(let i =0; i<Categories.length;i++){
         Categories[i]?.addEventListener('change',function(){
-            state.categories = Array.from(document.querySelectorAll('.categories:checked')).map(cb=>cb.value);
+            state.categories = Array.from(document.querySelectorAll('.categories:checked'))
+    .map(cb => parseInt(cb.value));
             
             console.log(typeof(Checked));
             
@@ -291,16 +372,16 @@ for(let i =0; i<Brands.length;i++){
         Brands[i]?.addEventListener('change',function(){
             state.brands = Array.from(document.querySelectorAll('.brands:checked')).map(br=>br.value);
             
-            console.log(Array.isArray(BrandsChecked));
+            console.log(Array.isArray(state.brands));
             
         })
 }
 
-function renderPagination(pageNumber:number){
+function renderPagination(pageNumber:number, currentPage:number){
 let string = "<div class='flex'>"
 
 for( let i =1; i<= pageNumber;i++){
-    if(JSON.parse(localStorage.getItem('pagination')) != i){
+   if(currentPage != i){
           string+=`<p id='pageButton' class='m-2 p-3' data-page=${i}>${i}</p>`
     }
     else{
@@ -318,14 +399,16 @@ if(pagination){
 
 document.querySelectorAll('#pageButton')?.forEach((e)=>{
     
-        e.addEventListener('click',function(){state.page= parseInt(e.getAttribute('data-page'));
-            localStorage.setItem("pagination",JSON.stringify(this.dataset.page));
-            fetchProducts()
-            
-        })
+        e.addEventListener('click', function () {
+    const page = parseInt(this.dataset.page);
+    state.page = page;
+    localStorage.setItem("pagination", JSON.stringify(page));
+    fetchProducts();
+});
 })
 
 }
+
 
 
 
@@ -346,10 +429,7 @@ for(let i =0; i<elements.length;i++){
 
  
 
-function sendMessage(state={}){
-    
-   
-}
+
 
 
 
@@ -387,13 +467,17 @@ function showShop(Shop:object){
 })
     document.getElementById('submitQuestionButton')?.addEventListener('click',function(){
         messageObj.Shop=this.dataset.shopId;
-        AjaxPoster('/contact',messageObj);
+        AjaxPoster('/contact',messageObj,'POST');
     })
 }
+
+
 var object ={
     "id":0,
     "size":39,
 }
+
+
 function generateModal(data, clickHandler: MouseEvent, productId, object = {}) {
     clickHandler.stopPropagation();
     let container = document.getElementById('productsContainer');
@@ -450,12 +534,14 @@ modal.style.top = rect.bottom + window.scrollY + 'px';
 
                 if (existingProduct) {
                     existingProduct.amount += 1;
+                    showMessage(`${existingProduct.Name}Added to Cart`,'message');
                 } else {
                     let newProduct = { ...product };
                     newProduct.size = selectedSize;
                     newProduct.amount = 1;
                     newProduct.cartId = cart.length + 1;
                     cart.push(newProduct);
+                    showMessage(`${newProduct.Name}Added to Cart`,'message');
                 }
             }
             
@@ -465,6 +551,8 @@ modal.style.top = rect.bottom + window.scrollY + 'px';
         });
     });
 }
+
+
 let sizeButtons = document.querySelectorAll('.sizeButton');
 
 sizeButtons.forEach(button => {
@@ -481,12 +569,14 @@ sizeButtons.forEach(button => {
         object.size = this.dataset.size;
     });
 });
+
+
 let productForCart = getUserCart();
 document.getElementById('addToCartButton')?.addEventListener('click', async function(){
     
 
     if(!object.size){
-        alert("Select size first");
+        showMessage('choose Size first','error');
         return;
     }
 
@@ -519,13 +609,16 @@ document.getElementById('addToCartButton')?.addEventListener('click', async func
             cart.push(newProduct);
         }
     }
-
+    showMessage('Added Succssesfully','message');
     localStorage.setItem("cart", JSON.stringify(cart));
 });
 
+
 if(window.location.href=="http://127.0.0.1:8000/cart"){
     window.onload =  function(){
+        
         renderCart();
+
     }
 }
 
@@ -617,6 +710,7 @@ const renderCart = function () {
         renderCart();
     })
 });
+ShowForm();
 };
 
 document.getElementById('productsContainer')?.addEventListener('click', async function(e) {
@@ -641,8 +735,8 @@ document.getElementById('productsContainer')?.addEventListener('click', async fu
         document.removeEventListener('click', handleOutsideClick);
     }
 });
-
-    console.log('Dodato u cart:', object.id);
+    
+   
 });
 
 document.getElementById('sneakersCart')?.addEventListener('click', async function(e){
@@ -653,7 +747,7 @@ document.getElementById('sneakersCart')?.addEventListener('click', async functio
         let object = {
             id: parseInt(btn.dataset.cartId)
         }
-        
+        let product ={};
         
         
         let newCart = [];
@@ -662,10 +756,13 @@ document.getElementById('sneakersCart')?.addEventListener('click', async functio
                  newCart.push(productForCart[i]);
                 
             }
-            
+            else{
+                product=productForCart[i];
+            }
         }
         localStorage.setItem('cart',JSON.stringify(newCart));
         productForCart=JSON.parse(localStorage.getItem('cart') || '[]')
+        showMessage(`${product.Name} is removed from cart Successfully`,'message');
         renderCart();
 
 })
@@ -679,6 +776,10 @@ function deleteLocalStorageCart(){
     renderCart();
 }
 function totalSum(){
+    let totalPrice=document.getElementById('totalPrice')
+    if(getCart().length != 0){
+        totalPrice?.classList.remove('hidden');
+    
     let totalSum=0;
     console.log(productForCart);
     for(let i =0;i< productForCart.length;i++){
@@ -686,605 +787,514 @@ function totalSum(){
     }
     console.log(totalSum);
     CartTotalSum=totalSum;
-    let totalPrice=document.getElementById('totalPrice')
+    
 let h3 = document.createElement('h3');
 
     totalPrice.innerHTML=CartTotalSum;
+    }
+    else{
+        CartTotalSum=0;
+        totalPrice?.classList.add('hidden');
+    }
 }
+function ShowForm(){
+if(getCart().length == 0){
+    
+    document.getElementById('CartForm')?.classList.add('hidden');
+}
+else{
+    document.getElementById('CartForm')?.classList.remove('hidden');
+}
+}
+
 document.getElementById('sendData')?.addEventListener('click',function(){
+    let location = document.getElementById('location');
+    let address = document.getElementById('address');
+    let email = document.getElementById('email');
+    let error = 0;
+    console.log(email);
     let dataObj = {
         UserId:parseInt(this.dataset.userId),
-        location:document.getElementById('location')?.value,
-        address:document.getElementById('address')?.value,
-        email:document.getElementById('email')?.value,
+        location:location?.value,
+        address:address?.value,
+        email:email?.value,
         totalPrice:CartTotalSum,
         productsFromCart:productForCart,
         
     };
-    
-            AjaxPoster("/cart",dataObj);
+    Object.keys(dataObj).forEach(key=>{
+       
+            if(dataObj[key] == ""){
+                 console.log(key);
+                    error =1;
+                    message=key+" must be fulfilled";
+                    showMessage(message,'error');
+            }
+    })
+            if(error != 1){
+                    AjaxPoster("/cart",dataObj,'POST');
             deleteLocalStorageCart();
             window.location.href = window.location.origin+"/user";
+            }
+            
 
     
 })
 var AdminPanelArray=[];
-var AdminPanelSelectedArray=[];
-async function displayAdminPanel(data){
-    AdminPanelArray=data;
-    let AdminPanelContainer = document.getElementById('AdminDisplay');
-    AdminPanelContainer.innerHTML='';
-    
-    console.log(AdminPanelArray);
-     const header = document.createElement('div');
-    header.className = "grid grid-cols-8 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10";
 
-    header.innerHTML = `
-        <p>ID</p>
-        <p>Image</p>
-        <p>Name</p>
-        <p>Brand</p>
-        <p>Category</p>
-        <p>Price</p>
-        <p>Delete</p>
-        <p>Update</p>
-    `;
-        AdminPanelContainer.appendChild(header);
 
-    AdminPanelArray.forEach(p => {
-    const row = document.createElement('div');
 
-    row.className = "grid grid-cols-8 items-center p-3 hover:bg-gray-100 sneakerAdminPanel";
-    row.dataset.sneakerId=p.id;
-    row.dataset.categoryId=p.category_id;
-    row.dataset.brandId=p.brand_id;
-    row.innerHTML = `
-        <p>${p.id}</p>
 
-        <img src="/assets/img/${p.image}" class="w-16 h-16  rounded">
 
-        <p>${p.Name}</p>
 
-        <p>${p.brand.Name}</p>
 
-        <p>${p.category.Name}</p>
 
-        <div class="flex flex-col">
-            <span class="font-semibold">${p.price.price} RSD</span>
-            <span class="line-through text-gray-400 text-sm">${p.price.old_price} RSD</span>
-        </div>
-        <button>Delete</button>
-         <button>Update</button>
-    `;
 
-    AdminPanelContainer?.appendChild(row);
-});
-    let sneakerRows=document.querySelectorAll('.sneakerAdminPanel');
 
-sneakerRows.forEach(element => {
-    element.addEventListener('click',function(){
-        if(AdminOptionsObject.option==4){
-              let id = this.dataset.sneakerId;
 
-let exists = AdminPanelSelectedArray.some(e => e.id == id);
 
-if(exists){
-    AdminPanelSelectedArray = AdminPanelSelectedArray.filter(e => e.id != id);
-}else{
-    let sneaker = AdminPanelArray.find(e => e.id == id);
-    if(sneaker){
-        AdminPanelSelectedArray.push(sneaker);
+
+
+
+let configObj = {
+    7:{
+        "message":"string",
+        "user_id":"number",
+        "shop_id":"number",
+        "updated_at":"",
+           "created_at":""
+    },
+    6:{
+        "id":"number",
+        "name":"string",
+          "email":"string",
+          "email_verified_at":"date",
+          "password":"password"
+          
+    },
+    5:{
+        "id":"number",
+        "address":"string",
+        "location":"string",
+         "email":"string",
+          "totalPrice":"number",
+           "user_id":"string",
+           "updated_at":"",
+           "created_at":""
+
+    },
+    4:{
+        "id":"number",
+        "address":"string",
+         "starting_time":"time",
+          "ending_time":"time",
+           "image":"string",
+            
+    },
+    3:{
+        "id":"number",
+        "Name":"string",
+    },
+    2:{
+        "id":"number",
+        "Name":"string",
+        "image":"file",
+    },
+    1:{
+        "id":"number",
+        "Name":"string",
+        "image":"file",
+        "brand_id":"brand",
+        "price_id":"price",
+        "category_id":"category",
+
     }
 }
-        console.log(AdminPanelSelectedArray);
-        this.classList.contains('bg-blue-200') ? this.classList.remove('bg-blue-200') : this.classList.add('bg-blue-200');
-        renderDeleteArray();
-        }
-      
-
-        if(AdminOptionsObject.option == 3){
-
-        
-        let object = AdminPanelArray.filter(e=>e.id==this.dataset.sneakerId)[0];
-
-        let Form= document.getElementById('inputForm');
-        Form.innerHTML='';
-
-        let form = document.createElement('form');
-        form.className="flex flex-col gap-3 bg-white p-4 shadow rounded";
-
-        let name = document.createElement('input');
-        name.type='text';
-        name.value=object.Name;
-
-        let price = document.createElement('input');
-        price.type='number';
-        price.value=object.price.price;
-
-        let image = document.createElement('input');
-        image.type='file';
-
-        let button = document.createElement('button');
-        button.innerHTML="Update";
-
-        form.appendChild(name);
-        form.appendChild(price);
-        form.appendChild(image);
-        form.appendChild(button);
-
-        Form.appendChild(form);
-        }
-        
-    })
-});
-
-}
-function renderDeleteArray(){
-    if(AdminOptionsObject.option == 4){
-        let DeleteSection=document.getElementById('inputForm');
-        DeleteSection.className='overflow-y-scroll w-full';
-        DeleteSection.innerHTML='';
-        AdminPanelSelectedArray.forEach(p => {
-    const row = document.createElement('div');
-
-    row.className = "grid grid-cols-8 items-center p-3 hover:bg-gray-100 sneakerAdminPanel";
-    row.dataset.sneakerId=p.id;
-    row.dataset.categoryId=p.category_id;
-    row.dataset.brandId=p.brand_id;
-    row.innerHTML = `
-        <p>${p.id}</p>
-
-        <img src="/assets/img/${p.image}" class="w-16 h-16  rounded">
-
-        <p>${p.Name}</p>
-
-        <p>${p.brand.Name}</p>
-
-        <p>${p.category.Name}</p>
-
-        <div class="flex flex-col">
-            <span class="font-semibold">${p.price.price} RSD</span>
-            <span class="line-through text-gray-400 text-sm">${p.price.old_price} RSD</span>
-        </div>
-        <button>Delete</button>
-         <button>Update</button>
-    `;
-
-    DeleteSection?.appendChild(row);
-});
-    let button=document.createElement('button');
-    button.innerHTML='Delete'
-    button.className='p-2 m-1 hover:bg-gray-200 border-2 cursor-pointer'
-    DeleteSection?.appendChild(button);
-    }
-}
-async function displayAdminPanelCategories(data){
-    AdminPanelArray=data;
-    let AdminPanelContainer = document.getElementById('AdminDisplay');
-    AdminPanelContainer.innerHTML='';
-    
-    console.log(AdminPanelArray);
-     const header = document.createElement('div');
-    header.className = "grid grid-cols-5 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10 ";
-
-    header.innerHTML = `
-        <p>ID</p>
-        <p>Image</p>
-        <p>Name</p>
-         <p>Delete</p>
-          <p>Update</p>
-    `;
-        AdminPanelContainer.appendChild(header);
-
-    AdminPanelArray.forEach(p => {
-    const row = document.createElement('div');
-
-    row.className = "grid grid-cols-5 items-center p-3 hover:bg-gray-100 categoryAdminPanel";
-    row.dataset.categoryId=p.id;
-    row.innerHTML = `
-        <p>${p.id}</p>
-
-        <img src="/assets/img/${p.image}" class="w-16 h-16  rounded">
-
-        <p>${p.Name}</p>
-
-       
-        <button class='text-start'>Delete</button>
-         <button class='text-start'>Update</button>
-    `;
-
-    AdminPanelContainer?.appendChild(row);
-});
-    
-let categoryRows=document.querySelectorAll('.categoryAdminPanel');
-categoryRows.forEach(element => {
-    element.addEventListener('click',function(){
-        let id = this.dataset.categoryId;
-        let categoryObject = AdminPanelArray.filter(e=>e.id==id)[0];
-
-        let Form= document.getElementById('inputForm');
-        Form.className='';
-        Form.className='flex justify-center items-center h-fit';
-        Form.innerHTML='';
-
-        let FormInputs= document.createElement('form');
-        FormInputs.method='POST';
-        FormInputs.action='/categories/update';
-        FormInputs.className="flex flex-col gap-3 bg-white p-4 shadow rounded";
-
-        let hiddenId = document.createElement('input');
-        hiddenId.type='hidden';
-        hiddenId.name='id';
-        hiddenId.value=categoryObject.id;
-
-        let nameRow = document.createElement('input');
-        nameRow.type='text';
-        nameRow.name='Name';
-        nameRow.value=categoryObject.Name;
-        nameRow.className="border p-2";
-
-        let imageRow = document.createElement('input');
-        imageRow.type='file';
-        imageRow.name='image';
-
-        let button= document.createElement('button');
-        button.innerHTML="Update";
-        button.className="bg-black text-white p-2";
-
-        FormInputs.appendChild(hiddenId);
-        FormInputs.appendChild(nameRow);
-        FormInputs.appendChild(imageRow);
-        FormInputs.appendChild(button);
-
-        Form.appendChild(FormInputs);
-    })
-});
-
-}
-async function displayAdminPanelBrands(data){
-    AdminPanelArray=data;
-    let AdminPanelContainer = document.getElementById('AdminDisplay');
-    AdminPanelContainer.innerHTML='';
-    
-    console.log(AdminPanelArray);
-     const header = document.createElement('div');
-    header.className = "grid grid-cols-5 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10";
-
-    header.innerHTML = `
-        <p>ID</p>
-       
-        <p>Name</p>
-         <p>Delete</p>
-          <p>Update</p>
-    `;
-        AdminPanelContainer.appendChild(header);
-
-    AdminPanelArray.forEach(p => {
-    const row = document.createElement('div');
-
-    row.className = "grid grid-cols-5 items-center p-3 hover:bg-gray-100";
-
-    row.innerHTML = `
-        <p>${p.id}</p>
-
-        
-
-        <p>${p.Name}</p>
-
-       
-        <button class='text-start'>Delete</button>
-         <button class='text-start'>Update</button>
-    `;
-
-    AdminPanelContainer?.appendChild(row);
-});
-    
-    let rows = document.querySelectorAll('#AdminDisplay > div:not(:first-child)');
-
-rows.forEach((element,i)=>{
-    element.addEventListener('click',function(){
-        let brandObject = AdminPanelArray[i];
-
-        let Form= document.getElementById('inputForm');
-        Form.innerHTML='';
-
-        let form = document.createElement('form');
-        form.className="flex flex-col gap-3 bg-white p-4 shadow rounded";
-
-        let hiddenId = document.createElement('input');
-        hiddenId.type='hidden';
-        hiddenId.value=brandObject.id;
-
-        let input = document.createElement('input');
-        input.type='text';
-        input.value=brandObject.Name;
-
-        let button = document.createElement('button');
-        button.innerHTML="Update";
-
-        form.appendChild(hiddenId);
-        form.appendChild(input);
-        form.appendChild(button);
-
-        Form.appendChild(form);
-    });
-});
-}
-
-async function displayAdminPanelShops(data){
-    AdminPanelArray=data;
-    let AdminPanelContainer = document.getElementById('AdminDisplay');
-    AdminPanelContainer.innerHTML='';
-    
-    console.log(AdminPanelArray);
-     const header = document.createElement('div');
-    header.className = "grid grid-cols-9 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10";
-
-    header.innerHTML = `
-        <p>ID</p>
-       
-        <p>address</p>
-         <p>starting_time</p>
-          <p>ending_time</p>
-          <p>image</p>
-          <p>latitude</p>
-          <p>longitude</p>
-                <p>Delete</p>
-                      <p>Update</p>
-    `;
-        AdminPanelContainer.appendChild(header);
-
-    AdminPanelArray.forEach(p => {
-    const row = document.createElement('div');
-
-    row.className = "grid grid-cols-9 items-center p-3 hover:bg-gray-100";
-
-    row.innerHTML = `
-        <p>${p.id}</p>
-          <p>${p.address}</p>
-        <p>${p.starting_time}</p>
-        <p>${p.ending_time}</p>
-        <p>${p.image}</p>
-          <p>${p.latitude}</p>
-         <p>${p.longitude}</p>
-        <button class='text-start'>Delete</button>
-         <button class='text-start'>Update</button>
-    `;
-
-    AdminPanelContainer?.appendChild(row);
-});
-   
-let rows = document.querySelectorAll('#AdminDisplay > div:not(:first-child)');
-
-rows.forEach((element,i)=>{
-    element.addEventListener('click',function(){
-        let shop = AdminPanelArray[i];
-
-        let Form= document.getElementById('inputForm');
-        Form.innerHTML='';
-
-        let form = document.createElement('form');
-
-        let address = document.createElement('input');
-        address.value=shop.address;
-
-        let start = document.createElement('input');
-        start.value=shop.starting_time;
-
-        let end = document.createElement('input');
-        end.value=shop.ending_time;
-
-        let button = document.createElement('button');
-        button.innerHTML="Update";
-
-        form.appendChild(address);
-        form.appendChild(start);
-        form.appendChild(end);
-        form.appendChild(button);
-
-        Form.appendChild(form);
-    });
-});
-}
-async function displayAdminPanelMessages(data){
-    AdminPanelArray = data;
-    let AdminPanelContainer = document.getElementById('AdminDisplay');
-    AdminPanelContainer.innerHTML = '';
-    
-    console.log(AdminPanelArray);
-
-    const header = document.createElement('div');
-    header.className = "grid grid-cols-6 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10";
-
-    header.innerHTML = `
-        <p>ID</p>
-        <p>User</p>
-        <p>Shop</p>
-        <p>Message</p>
-        <p>Created At</p>
-        <p>Updated At</p>
-    `;
-    AdminPanelContainer.appendChild(header);
-
-    AdminPanelArray.forEach(m => {
-        const row = document.createElement('div');
-
-        row.className = "grid grid-cols-6 items-center p-3 hover:bg-gray-100";
-        row.dataset.messageId = m.id;
-        row.dataset.userId = m.user_id;
-        row.dataset.shopId = m.shop_id;
-
-        row.innerHTML = `
-            <p>${m.id}</p>
-            <p>${m.user ? m.user.name : 'Unknown user'}</p>
-            <p>${m.shop ? m.shop.address : 'Unknown shop'}</p>
-            <p class="break-words">${m.message}</p>
-            <p>${m.created_at}</p>
-            <p>${m.updated_at}</p>
-        `;
-
-        AdminPanelContainer?.appendChild(row);
-    });
-} 
-async function displayAdminPanelOrders(data){
-    AdminPanelArray=data;
-    let AdminPanelContainer = document.getElementById('AdminDisplay');
-    AdminPanelContainer.innerHTML='';
-    
-    console.log(AdminPanelArray);
-     const header = document.createElement('div');
-    header.className = "grid grid-cols-9 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10";
-
-    header.innerHTML = `
-        <p>ID</p>
-       
-        <p>address</p>
-         <p>location</p>
-          <p>email</p>
-          <p>totalPrice</p>
-          <p>user_id</p>
-          <p>updated_at</p>
-                <p>Created</p>
-                      <p>Delete</p>
-                       <p>Update</p>
-    `;
-        AdminPanelContainer.appendChild(header);
-
-    AdminPanelArray.forEach(p => {
-    const row = document.createElement('div');
-
-    row.className = "grid grid-cols-9 items-center p-3 hover:bg-gray-100";
-
-    row.innerHTML = `
-        <p>${p.id}</p>
-          <p>${p.address}</p>
-        <p>${p.location}</p>
-        <p>${p.email}</p>
-        <p>${p.totalPrice}</p>
-          <p>${p.users.name}</p>
-         <p>${p.users.email}</p>
-        <button class='text-start'>Delete</button>
-         <button class='text-start'>Update</button>
-    `;
-
-    AdminPanelContainer?.appendChild(row);
-});
-    
-
-}
-
-
-async function displayAdminPanelUsers(data){
-    AdminPanelArray=data;
-    let AdminPanelContainer = document.getElementById('AdminDisplay');
-    AdminPanelContainer.innerHTML='';
-    
-    console.log(AdminPanelArray);
-     const header = document.createElement('div');
-    header.className = "grid grid-cols-8 bg-gray-800 text-white p-3 font-semibold sticky top-0 z-10";
-
-    header.innerHTML = `
-        <p>ID</p>
-       
-        <p>name</p>
-         <p>email</p>
-          <p>email_verified</p>
-          <p>created</p>
-          <p>updated</p>
-                      <p>Delete</p>
-                       <p>Update</p>
-    `;
-        AdminPanelContainer.appendChild(header);
-
-    AdminPanelArray.forEach(p => {
-    const row = document.createElement('div');
-
-    row.className = "grid grid-cols-8 items-center p-3 hover:bg-gray-100";
-
-    row.innerHTML = `
-        <p>${p.id}</p>
-          <p>${p.name}</p>
-        <p>${p.email}</p>
-        <p>${p.email_verified_at}</p>
-          <p>${p.created_at}</p>
-         <p>${p.updated_at}</p>
-        <button class='text-start'>Delete</button>
-         <button class='text-start'>Update</button>
-    `;
-
-    AdminPanelContainer?.appendChild(row);
-});
-    
-
-}
-
 let AdminOptionsObject={
     'option':1,
     'table':1,
+    'config':configObj[1],
+}
+if(window.location.pathname=='/admin'){
+window.onload = () => {
+    
+    
+         AjaxGeter('/admin',AdminOptionsObject);
+    
+   
+}
 }
 let optionsAdmin = document.querySelectorAll('.optionButton');
 
 let tablesAdmin = document.querySelectorAll('.tablesButton');
 
 let LoadButton = document.getElementById('renderPanel');
-tablesAdmin.forEach((e,i)=>{
-    
-    e.addEventListener('click',function(){
-        AdminOptionsObject.table=this.dataset.tableId;
-        console.log(AdminOptionsObject);
-        if(this.dataset.tableId == AdminOptionsObject.table){
-            AdminPanelSelectedArray=[];
-            tablesAdmin.forEach(y=>{
-                y.classList.remove('bg-gray-200');
-            })
-            this.classList.add('bg-gray-200')
-            console.log(true);
-            AjaxGeter('/admin',AdminOptionsObject);
-        }
-        else{
-            console.log(this.classList);
-            console.log(AdminOptionsObject.table);
-            this.classList.remove('bg-gray-200');
-        }
-    })
-   
-})
+tablesAdmin.forEach((e) => {
+    e.addEventListener('click', async function () {
+        AdminOptionsObject.table = this.dataset.tableId;
+        AdminOptionsObject.config = configObj[this.dataset.tableId];
 
-optionsAdmin.forEach(e=>{
-   e.addEventListener('click',function(){
-            AdminOptionsObject.option=this.dataset.optionId;
+        tablesAdmin.forEach(y => y.classList.remove('bg-gray-200'));
+        this.classList.add('bg-gray-200');
+
+        const data = await AjaxGeter('/admin', AdminOptionsObject);
+
+        
+            generateTable(data); 
+        
+
+       
+           if (AdminOptionsObject.option == 2) {
+            generateInputs("Add");
+        }
+         if (AdminOptionsObject.option == 3) {
             console.log(AdminOptionsObject);
-            if(this.dataset.optionId == AdminOptionsObject.option){
-            optionsAdmin.forEach(y=>{
-                y.classList.remove('bg-gray-200');
+            generateInputs("Update");
+        }
+        if (AdminOptionsObject.option == 4) {
+            
+        }
+        
+    });
+});
+const options={
+        "1":'/admin',
+        "2":'/admin',
+        "3":'/admin',
+        "4":'/admin',
+        "5":"/admin",
+        "6":"/admin",
+        
+    }
+let selectedRow= {};
+function generateTable(data: Record<string, any>[]) {
+    
+    const container = document.getElementById('AdminDisplay');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    if (!data || data.length === 0) {
+        container.innerHTML = `<p class="p-4 text-gray-600">No data found for this table.</p>`;
+        return;
+    }
+
+    const tableWrapper = document.createElement('div');
+    tableWrapper.className = 'overflow-x-auto';
+
+    const table = document.createElement('table');
+    table.className = 'min-w-full border border-gray-300 bg-white shadow-md rounded-lg overflow-hidden';
+
+    const thead = document.createElement('thead');
+    thead.className = 'bg-gray-200';
+
+    const headerRow = document.createElement('tr');
+
+    
+    const columns = Object.keys(AdminOptionsObject.config).filter(
+        key => AdminOptionsObject.config[key] !== ''
+    );
+
+   
+    if (!columns.includes('id')) {
+        columns.unshift('id');
+    }
+    console.log(columns);
+    columns.forEach(column => {
+        if(column != "id"){
+
+        
+        const th = document.createElement('th');
+        th.className = 'px-4 py-3 text-left border-b font-semibold';
+        th.innerText = column;
+        headerRow.appendChild(th);}
+    });
+    
+    // dodatna kolona za akcije
+    const actionsTh = document.createElement('th');
+    actionsTh.className = 'px-4 py-3 text-left border-b font-semibold';
+    actionsTh.innerText = 'Actions';
+    headerRow.appendChild(actionsTh);
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+
+    data.forEach(row => {
+        console.log(row);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50 cursor-pointer';
+        tr.dataset.sneakerId=row['id'];
+        tr.dataset.categoryId=row['sneaker_category'];
+        tr.dataset.brandId=row['sneaker_brand'];
+        
+        columns.forEach(column => {
+            if(column != 'id'){
+            const td = document.createElement('td');
+            td.className = 'px-4 py-3 border-b';
+
+            const value = row[column];
+                
+            if (column === 'image' && value) {
+                const img = document.createElement('img');
+                img.src = `/assets/img/${value}`;
+                img.alt = column;
+                img.className = 'w-16 h-16  rounded';
+                td.appendChild(img);
+            } 
+            else if (typeof value === 'object' && value !== null ) {
+                td.innerText = JSON.stringify(value);
+            } 
+            else {
+                td.innerText = value ?? '';
+            }
+            
+            tr.appendChild(td);}
+        });
+
+        const actionsTd = document.createElement('td');
+        actionsTd.className = 'px-4 py-3 border-b';
+
+        
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.innerText = 'Delete';
+        deleteBtn.className = 'bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600';
+        deleteBtn.dataset.id = row.id;
+
+        deleteBtn.addEventListener('click', async () => {
+    try {
+        await AjaxPoster('/admin', {
+            id: row.id,
+            table: AdminOptionsObject.table
+        }, 'DELETE');
+
+        const data = await AjaxGeter('/admin', AdminOptionsObject);
+        generateTable(data);
+
+    } catch (error) {
+        console.log(error);
+    }
+});
+
+        
+        actionsTd.appendChild(deleteBtn);
+        tr.appendChild(actionsTd);
+        tr.addEventListener('click',function(){
+            selectedRow=row;
+            console.log(selectedRow);
+            let tableRows=document.querySelectorAll('tr');
+            tableRows.forEach((element,i) => {
+                
+                if(AdminOptionsObject.option==3){
+                    if(tableRows[i]?.dataset.sneakerId==selectedRow.id){
+                        tableRows[i].classList.add('bg-blue-200');
+                        tableRows[i].classList.remove('hover:bg-gray-50');
+                           
+                             generateInputs('Update');
+                       
+                       
+                    }
+                    else{
+                        tableRows[i].classList.remove('bg-blue-200');
+                    }
+                     }
+            });
+        })
+        tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    tableWrapper.appendChild(table);
+    container.appendChild(tableWrapper);
+}
+async function generateInputs(mode:string){
+    
+    let container = document.getElementById('inputForm');
+    container.innerHTML="";
+    let brands = await AjaxGeter('/brands',{}); 
+ let categories = await AjaxGeter('/category',{}); 
+    let form=document.createElement('form');
+    form.action=options[AdminOptionsObject.table];
+    form.method='POST';
+    form.enctype="multipart/form-data";
+    Object.keys(AdminOptionsObject.config).forEach(key=>{
+        if(AdminOptionsObject.config[key] != ""){
+            let input = document.createElement('input');
+            input.placeholder=key;
+        if(AdminOptionsObject.config[key] == "number"){
+            input.type='number';
+            
+        }
+        else if(AdminOptionsObject.config[key] == "string" ){
+            input.type="text";
+        }
+        else if(AdminOptionsObject.config[key] == "file" ){
+            input.type="file";
+        }
+        else if(AdminOptionsObject.config[key] == "date"){
+            input.type="date";
+        }
+        else if(AdminOptionsObject.config[key] == "password"){
+            input.type="password";
+        }
+        else if(AdminOptionsObject.config[key] == "time"){
+            input.type="time";
+          
+        }
+        else if(AdminOptionsObject.config[key] == "brand"){
+           input = document.createElement('select')
+            let placeholder = document.createElement('option');
+            placeholder.innerHTML='Choose brand'
+            input.appendChild(placeholder);
+            
+            console.log(brands);
+            brands.forEach(brand => {
+                let brandOption= document.createElement('option');
+                brandOption.value=brand.id;
+                brandOption.innerHTML=brand.Name;
+                input.appendChild(brandOption);
+            });
+            
+            
+        }
+        else if(AdminOptionsObject.config[key] == "category"){
+           input = document.createElement('select')
+            let placeholder = document.createElement('option');
+            placeholder.innerHTML='Choose category'
+            input.appendChild(placeholder);
+            
+            console.log(brands);
+            categories.forEach(category => {
+                let categoryOption= document.createElement('option');
+                categoryOption.value=category.id;
+                categoryOption.innerHTML=category.Name;
+                input.appendChild(categoryOption);
+            });
+            
+            
+        }
+        else if(AdminOptionsObject.config[key] == "price"){
+            input.type="number";
+           input.placeholder="price";
+            
+        }
+        if(key == "id"){
+            input.hidden=true;
+            
+        }
+        
+           
+           input.name=key;
+           if(mode == "Update"){
+            Object.keys(selectedRow).forEach(keySelected=>{
+                if(keySelected == key){
+                    if(input.type!='file'){
+                        input.value=selectedRow[keySelected];
+                    }
+                    
+                }
             })
-            this.classList.add('bg-gray-200')
-            console.log(true);
-            AjaxGeter('/admin',AdminOptionsObject);
-            document.getElementById('inputForm').innerHTML='';
+            
         }
-        else{
-            console.log(this.classList);
-            console.log(AdminOptionsObject.table);
-            this.classList.remove('bg-gray-200');
+         
+        form.appendChild(input);
         }
+        
+        
     })
-})
+    if(mode == "Update"){
+            let updateInfo = document.createElement('input');
+            updateInfo.name='Update';
+            updateInfo.hidden=true;
+            updateInfo.value='Update';
+             form.appendChild(updateInfo);
+        }
+    let button = document.createElement('input');
+    button.type='submit';
+    button.value='Add';
+    button.innerText='Add';
+    button.className='p-3 bg-gray-200 roundend-md m-2 '
+   
+    form.appendChild(button);
+    button.addEventListener('click',function(){
+        console.log('pera');
+    })
+    
+
+    const csrf = document.createElement("input");
+csrf.type = "hidden";
+csrf.name = "_token";
+csrf.value = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement).content;
+
+form.appendChild(csrf);
+form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        try {
+            const formData = new FormData(form);
+
+            formData.append('table', String(AdminOptionsObject.table));
+            formData.append('option', String(AdminOptionsObject.option));
+            formData.append('config', JSON.stringify(AdminOptionsObject.config));
+            console.log(formData);
+            if(mode == 'Update'){
+                formData.append('_method', 'PUT');
+                const result = await AjaxPoster(options[AdminOptionsObject.table], formData,'POST');
+                console.log(formData);
+            }
+            else if(mode == 'Add'){
+                const result = await AjaxPoster(options[AdminOptionsObject.table], formData,'POST');
+                   console.log(formData);
+            }
+            
+           
+
+            const data = await AjaxGeter('/admin', AdminOptionsObject);
+            generateTable(data);
+
+            form.reset();
+        } catch (error) {
+            console.error(error);
+        }
+    });
+    container?.appendChild(form);
+}
+optionsAdmin.forEach(e => {
+    e.addEventListener('click', async function () {
+        AdminOptionsObject.option = this.dataset.optionId;
+
+        optionsAdmin.forEach(y => y.classList.remove('bg-gray-200'));
+        this.classList.add('bg-gray-200');
+
+        document.getElementById('inputForm')!.innerHTML = '';
+
+        const data = await AjaxGeter('/admin', AdminOptionsObject);
+        
+        
+            generateTable(data); 
+        
+
+        if (AdminOptionsObject.option == 2) {
+            generateInputs("Add");
+        }
+         if (AdminOptionsObject.option == 3) {
+            console.log(selectedRow);
+            generateInputs("Update");
+        }
+        if (AdminOptionsObject.option == 4) {
+            
+        }
+    });
+});
 
 
 LoadButton?.addEventListener('click',function(){
     
     AjaxGeter('/admin',AdminOptionsObject);
 })
-const options={
-        "1":'/products',
-        "2":'/categories',
-        "3":'/brands',
-        "4":'/contact',
-        "5":"/order",
-        "6":"/users",
-        
-    }
+
 let DeleteArray=[];
 let selectedSneaker= [];
 function Update(tableId){
@@ -1300,28 +1310,8 @@ function Update(tableId){
 }
 
 
-function Delete(tableId){
-    
-    Object.keys(options).forEach(key=>{
-                let url ="";
-        if(tableId ==key){
-            url= options[key];
-        }
-           console.log(url);
-    })
- 
-}
-function Add(tableId){
-    
-    Object.keys(options).forEach(key=>{
-                let url ="";
-        if(tableId ==key){
-            url= options[key];
-        }
-           console.log(url);
-    })
- 
-}
+
+
 
 document.getElementById('AdminOptionButtonUpdate')?.addEventListener('click',function(){
     Update(AdminOptionsObject.table);
@@ -1331,6 +1321,4 @@ document.getElementById('AdminOptionButtonAdd')?.addEventListener('click',functi
 })
 
 
-
-    
 

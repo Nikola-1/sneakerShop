@@ -24,11 +24,8 @@
                         <p>Already have an account? <a href="/login" class="text-blue-500 hover:underline">Login here</a></p>
                     </div>
                     <div class="card-actions justify-end">
-                        <p>Or register with:</p>
-                        <div class="flex gap-2 mt-2">
-                            <button class="btn btn-outline btn-primary cursor-pointer"><i class="fa-brands fa-google"></i></button>
-                            
-                        </div>
+                        
+                        
             </div>
         </div>
     </div>

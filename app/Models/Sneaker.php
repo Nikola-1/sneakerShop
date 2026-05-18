@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Sneaker extends Model
 {
     
-    protected $fillable = ['Name','image'];
+    protected $fillable = ['Name','image','brand_id','category_id','price_id'];
     
     public function Sneaker(){
         return $this->hasOne(Category::class);

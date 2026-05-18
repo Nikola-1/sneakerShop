@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('prices', function (Blueprint $table) {
             $table->id();
             $table->decimal('price', 10, 0);
-            $table->decimal('old_price', 10, 0);
+            $table->decimal('old_price', 10, 0)->nullable();
             $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
         });
     }
 

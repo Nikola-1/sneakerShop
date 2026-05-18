@@ -8,6 +8,18 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     
-    
+    public function index(Request $request)
+    {
+        $categories = Category::all();
+        
+        if($request->ajax()){
+            return response()->json( [
+                    "data"=>$categories,
+                ]);
+            
+              
+            
+        }
+    }
         
 }

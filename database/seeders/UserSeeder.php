@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
@@ -60,6 +61,50 @@ class UserSeeder extends Seeder
                 'email' => 'djoka@gmail.com',
                 'email_verified_at' => null,
                 'password' => '$2y$12$NuKWxRw3XT5DUiNNJGl0lOwwLLXi5aHNlLYyWtSYqDkRdq5xbYXFS',
+                'remember_token' => null,
+                'created_at' => '2026-04-03 17:50:58',
+                'updated_at' => '2026-04-03 17:50:58',
+                'role_id' => 2
+            ],
+            [
+                'id' => 7,
+                'name' => 'Admin',
+                'email' => 'admin@gmail.com',
+                'email_verified_at' => null,
+                'password' => '$2y$12$qIqkI9kxwpaBQ7ia3QASl.QjUvMjO6Mnpl1/4aMifJHMAAgkGOXju',
+                'remember_token' => null,
+                'created_at' => '2026-04-03 17:50:58',
+                'updated_at' => '2026-04-03 17:50:58',
+                'role_id' => 1
+            ],
+            [
+                'id' => 8,
+                'name' => 'User',
+                'email' => 'user@gmail.com',
+                'email_verified_at' => null,
+                'password' => '$2y$12$qIqkI9kxwpaBQ7ia3QASl.QjUvMjO6Mnpl1/4aMifJHMAAgkGOXju',
+                'remember_token' => null,
+                'created_at' => '2026-04-03 17:50:58',
+                'updated_at' => '2026-04-03 17:50:58',
+                'role_id' => 2
+            ],
+             [
+                'id' => 9,
+                'name' => 'Admin',
+                'email' => 'adminadmin@gmail.com',
+                'email_verified_at' => null,
+                'password' => Hash::make('password'),
+                'remember_token' => null,
+                'created_at' => '2026-04-03 17:50:58',
+                'updated_at' => '2026-04-03 17:50:58',
+                'role_id' => 1
+            ],
+             [
+                'id' => 10,
+                'name' => 'User',
+                'email' => 'LukaUser@gmail.com',
+                'email_verified_at' => null,
+                'password' => Hash::make('ict123'),
                 'remember_token' => null,
                 'created_at' => '2026-04-03 17:50:58',
                 'updated_at' => '2026-04-03 17:50:58',
